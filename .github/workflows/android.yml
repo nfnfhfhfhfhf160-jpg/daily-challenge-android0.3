@@ -24,19 +24,21 @@ jobs:
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
-    - name: Build Debug APK
+    - name: Build Debug APK 
+      env:
+        GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2048m"
       run: ./gradlew assembleDebug --stacktrace
 
     - name: Find APK Location (Debug Step)
+      if: always()
       run: |
-        echo "Searching for generated APKs everywhere in the project..."
+        echo "Searching for generated APKs..."
         find . -name "*.apk" -type f
         
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
+      if: success()
       with:
         name: app-debug-apk
-        # ഇത് പ്രൊജക്റ്റിലെ ഏത് ഫോൾഡറിലുള്ള APK യെയും കണ്ടെത്തി അപ്‌ലോഡ് ചെയ്യും
         path: '**/*.apk'
         if-no-files-found: error
-
